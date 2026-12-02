@@ -24,6 +24,7 @@ func New() *JSONFormat {
 	return &JSONFormat{}
 }
 
+// NewWithLogger is New with diagnostics written to logger.
 func NewWithLogger(logger *gologger.Logger) *JSONFormat {
 	return &JSONFormat{logger: logger}
 }

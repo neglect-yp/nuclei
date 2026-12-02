@@ -68,6 +68,7 @@ func init() {
 	FunctionNames = dsl.GetFunctionNames(HelperFunctions)
 }
 
+// HelpersWithLogger returns HelperFunctions with print_debug writing to logger.
 func HelpersWithLogger(logger *gologger.Logger) map[string]govaluate.ExpressionFunction {
 	functions := maps.Clone(HelperFunctions)
 	if logger == nil {

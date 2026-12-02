@@ -39,6 +39,7 @@ func Close(executionId string) {
 	CloseWithLogger(executionId, gologger.DefaultLogger)
 }
 
+// CloseWithLogger is Close with diagnostics written to logger.
 func CloseWithLogger(executionId string, logger *gologger.Logger) {
 	dnsclientpool.Close(executionId)
 	rdapclientpool.Close(executionId)

@@ -338,6 +338,7 @@ func (r *Request) ApplyAuthStrategy(strategy authx.AuthStrategy) {
 	r.ApplyAuthStrategyWithLogger(strategy, gologger.DefaultLogger)
 }
 
+// ApplyAuthStrategyWithLogger is ApplyAuthStrategy with diagnostics written to logger.
 func (r *Request) ApplyAuthStrategyWithLogger(strategy authx.AuthStrategy, logger *gologger.Logger) {
 	if strategy == nil {
 		return

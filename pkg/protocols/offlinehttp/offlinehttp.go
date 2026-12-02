@@ -41,6 +41,7 @@ func (request *Request) GetID() string {
 	return ""
 }
 
+// GetLogger returns the logger of the execution this request belongs to.
 func (request *Request) GetLogger() *gologger.Logger {
 	return request.options.GetLogger()
 }

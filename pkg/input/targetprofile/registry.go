@@ -41,6 +41,7 @@ func NewRegistry(templatesDir string) *Registry {
 	return NewRegistryWithLogger(templatesDir, gologger.DefaultLogger)
 }
 
+// NewRegistryWithLogger is NewRegistry with diagnostics written to logger.
 func NewRegistryWithLogger(templatesDir string, logger *gologger.Logger) *Registry {
 	return &Registry{
 		logger:       logging.OrDefault(logger),

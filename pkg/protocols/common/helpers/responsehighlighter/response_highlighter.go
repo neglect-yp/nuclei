@@ -17,6 +17,7 @@ func Highlight(operatorResult *operators.Result, response string, noColor, hexDu
 	return HighlightWithLogger(operatorResult, response, noColor, hexDump, gologger.DefaultLogger)
 }
 
+// HighlightWithLogger is Highlight with diagnostics written to logger.
 func HighlightWithLogger(operatorResult *operators.Result, response string, noColor, hexDump bool, logger *gologger.Logger) string {
 	result := response
 	if operatorResult != nil && !noColor {

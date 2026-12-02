@@ -49,6 +49,7 @@ func (f *Form) Encode(data KV) (string, error) {
 	return f.EncodeWithLogger(data, gologger.DefaultLogger)
 }
 
+// EncodeWithLogger is Encode with diagnostics written to logger.
 func (f *Form) EncodeWithLogger(data KV, logger *gologger.Logger) (string, error) {
 	params := urlutil.NewOrderedParams()
 

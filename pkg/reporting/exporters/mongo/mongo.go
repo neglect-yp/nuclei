@@ -43,6 +43,7 @@ func New(options *Options) (*Exporter, error) {
 	return NewWithLogger(options, gologger.DefaultLogger)
 }
 
+// NewWithLogger is New with diagnostics written to logger.
 func NewWithLogger(options *Options, logger *gologger.Logger) (*Exporter, error) {
 	exporter := &Exporter{
 		logger:  logging.OrDefault(logger),

@@ -18,6 +18,7 @@ func NewGoConsolePrinter() *GoConsolePrinter {
 	return &GoConsolePrinter{}
 }
 
+// NewRuntimePrinter creates a console printer that writes to the logger of runtime's execution.
 func NewRuntimePrinter(runtime *goja.Runtime) *GoConsolePrinter {
 	return &GoConsolePrinter{runtime: runtime}
 }

@@ -34,6 +34,7 @@ func InitialTransformation(analyzer Analyzer, logger *gologger.Logger) func(stri
 	return analyzer.ApplyInitialTransformation
 }
 
+// AnalyzeWithLogger runs analyzer, writing its diagnostics to logger when the analyzer supports it.
 func AnalyzeWithLogger(analyzer Analyzer, options *Options, logger *gologger.Logger) (bool, string, error) {
 	if bound, ok := analyzer.(interface {
 		AnalyzeWithLogger(*Options, *gologger.Logger) (bool, string, error)

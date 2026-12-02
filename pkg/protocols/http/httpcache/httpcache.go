@@ -42,6 +42,7 @@ func Close() {
 	CloseWithLogger(gologger.DefaultLogger)
 }
 
+// CloseWithLogger is Close with diagnostics written to logger.
 func CloseWithLogger(logger *gologger.Logger) {
 	cacheMu.Lock()
 	defer cacheMu.Unlock()
@@ -70,6 +71,7 @@ func NewTransportWrapper() func(http.RoundTripper) http.RoundTripper {
 	return NewTransportWrapperWithLogger(gologger.DefaultLogger)
 }
 
+// NewTransportWrapperWithLogger is NewTransportWrapper with diagnostics written to logger.
 func NewTransportWrapperWithLogger(logger *gologger.Logger) func(http.RoundTripper) http.RoundTripper {
 	c := getCache(logger)
 

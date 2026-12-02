@@ -370,6 +370,7 @@ func NewTagFilter(config *TagFilterConfig) (*TagFilter, error) {
 	return NewTagFilterWithLogger(config, gologger.DefaultLogger)
 }
 
+// NewTagFilterWithLogger is NewTagFilter with diagnostics written to logger.
 func NewTagFilterWithLogger(config *TagFilterConfig, logger *gologger.Logger) (*TagFilter, error) {
 	filter := &TagFilter{
 		logger:            logging.OrDefault(logger),

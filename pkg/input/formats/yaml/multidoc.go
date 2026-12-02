@@ -25,6 +25,7 @@ func New() *YamlMultiDocFormat {
 	return &YamlMultiDocFormat{}
 }
 
+// NewWithLogger is New with diagnostics written to logger.
 func NewWithLogger(logger *gologger.Logger) *YamlMultiDocFormat {
 	return &YamlMultiDocFormat{logger: logger}
 }

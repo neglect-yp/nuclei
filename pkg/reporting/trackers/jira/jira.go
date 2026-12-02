@@ -225,6 +225,7 @@ func New(options *Options) (*Integration, error) {
 	return NewWithLogger(options, gologger.DefaultLogger)
 }
 
+// NewWithLogger is New with diagnostics written to logger.
 func NewWithLogger(options *Options, logger *gologger.Logger) (*Integration, error) {
 	username := options.Email
 	if !options.Cloud {

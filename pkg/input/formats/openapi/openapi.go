@@ -20,6 +20,7 @@ func New() *OpenAPIFormat {
 	return &OpenAPIFormat{}
 }
 
+// NewWithLogger is New with diagnostics written to logger.
 func NewWithLogger(logger *gologger.Logger) *OpenAPIFormat {
 	return &OpenAPIFormat{logger: logger}
 }

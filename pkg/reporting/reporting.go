@@ -80,6 +80,7 @@ func New(options *Options, db string, doNotDedupe bool) (Client, error) {
 	return NewWithLogger(options, db, doNotDedupe, gologger.DefaultLogger)
 }
 
+// NewWithLogger is New with diagnostics written to logger.
 func NewWithLogger(options *Options, db string, doNotDedupe bool, logger *gologger.Logger) (Client, error) {
 	client := &ReportingClient{options: options, logger: logging.OrDefault(logger)}
 

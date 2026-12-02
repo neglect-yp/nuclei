@@ -14,6 +14,7 @@ func WriteResult(data *output.InternalWrappedEvent, out output.Writer, progress 
 	return WriteResultWithLogger(data, out, progress, issuesClient, gologger.DefaultLogger)
 }
 
+// WriteResultWithLogger is WriteResult with diagnostics written to logger.
 func WriteResultWithLogger(data *output.InternalWrappedEvent, out output.Writer, progress progress.Progress, issuesClient reporting.Client, logger *gologger.Logger) bool {
 	// Handle the case where no result found for the template.
 	// In this case, we just show misc information about the failed

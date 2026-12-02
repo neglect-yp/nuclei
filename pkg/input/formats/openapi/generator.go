@@ -38,6 +38,7 @@ func GenerateRequestsFromSchema(schema *openapi3.T, opts formats.InputFormatOpti
 	return GenerateRequestsFromSchemaWithLogger(schema, opts, callback, gologger.DefaultLogger)
 }
 
+// GenerateRequestsFromSchemaWithLogger is GenerateRequestsFromSchema with diagnostics written to logger.
 func GenerateRequestsFromSchemaWithLogger(schema *openapi3.T, opts formats.InputFormatOptions, callback formats.ParseReqRespCallback, logger *gologger.Logger) error {
 	// Null entries in `servers:` are skipped below, so a list of only null
 	// entries has no usable server, the same as an empty list.

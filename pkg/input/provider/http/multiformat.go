@@ -53,6 +53,7 @@ func NewHttpInputProvider(opts *HttpMultiFormatOptions) (*HttpInputProvider, err
 	return NewHttpInputProviderWithLogger(opts, gologger.DefaultLogger)
 }
 
+// NewHttpInputProviderWithLogger is NewHttpInputProvider with diagnostics written to logger.
 func NewHttpInputProviderWithLogger(opts *HttpMultiFormatOptions, logger *gologger.Logger) (*HttpInputProvider, error) {
 	var format formats.Format
 	for _, provider := range supportedProviders(logger) {

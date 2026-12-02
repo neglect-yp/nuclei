@@ -67,6 +67,7 @@ func (t *HTTPToHTTPSPortTracker) RecordHTTPToHTTPSPort(hostPort string) {
 	t.RecordHTTPToHTTPSPortWithLogger(hostPort, gologger.DefaultLogger)
 }
 
+// RecordHTTPToHTTPSPortWithLogger is RecordHTTPToHTTPSPort with diagnostics written to logger.
 func (t *HTTPToHTTPSPortTracker) RecordHTTPToHTTPSPortWithLogger(hostPort string, logger *gologger.Logger) {
 	if hostPort == "" {
 		return
@@ -123,6 +124,7 @@ func (t *HTTPToHTTPSPortTracker) Evict(hostPort string) {
 	t.EvictWithLogger(hostPort, gologger.DefaultLogger)
 }
 
+// EvictWithLogger is Evict with diagnostics written to logger.
 func (t *HTTPToHTTPSPortTracker) EvictWithLogger(hostPort string, logger *gologger.Logger) {
 	if hostPort == "" {
 		return

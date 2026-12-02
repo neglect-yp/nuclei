@@ -27,6 +27,7 @@ func New() *HARFormat {
 	return &HARFormat{}
 }
 
+// NewWithLogger is New with diagnostics written to logger.
 func NewWithLogger(logger *gologger.Logger) *HARFormat {
 	return &HARFormat{logger: logger}
 }

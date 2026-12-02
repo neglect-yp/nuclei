@@ -52,6 +52,7 @@ func (a *Analyzer) ApplyInitialTransformation(data string, params map[string]int
 	return a.ApplyInitialTransformationWithLogger(data, params, gologger.DefaultLogger)
 }
 
+// ApplyInitialTransformationWithLogger is ApplyInitialTransformation with diagnostics written to logger.
 func (a *Analyzer) ApplyInitialTransformationWithLogger(data string, params map[string]interface{}, logger *gologger.Logger) string {
 	duration := DefaultSleepDuration
 	if len(params) > 0 {
@@ -107,6 +108,7 @@ func (a *Analyzer) Analyze(options *analyzers.Options) (bool, string, error) {
 	return a.AnalyzeWithLogger(options, gologger.DefaultLogger)
 }
 
+// AnalyzeWithLogger is Analyze with diagnostics written to logger.
 func (a *Analyzer) AnalyzeWithLogger(options *analyzers.Options, logger *gologger.Logger) (bool, string, error) {
 	if options.ResponseTimeDelay < defaultSleepTimeDuration {
 		return false, "", nil

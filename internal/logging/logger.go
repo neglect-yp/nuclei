@@ -8,10 +8,12 @@ import (
 
 type contextKey struct{}
 
+// WithLogger returns a context that carries logger for the diagnostics of one execution.
 func WithLogger(ctx context.Context, logger *gologger.Logger) context.Context {
 	return context.WithValue(ctx, contextKey{}, logger)
 }
 
+// FromContext returns the logger carried by ctx, or gologger.DefaultLogger.
 func FromContext(ctx context.Context) *gologger.Logger {
 	return FromContextOr(ctx, nil)
 }
@@ -26,6 +28,7 @@ func FromContextOr(ctx context.Context, fallback *gologger.Logger) *gologger.Log
 	return OrDefault(fallback)
 }
 
+// OrDefault returns logger, or gologger.DefaultLogger when it is nil.
 func OrDefault(logger *gologger.Logger) *gologger.Logger {
 	if logger == nil {
 		return gologger.DefaultLogger

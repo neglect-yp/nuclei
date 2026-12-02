@@ -29,6 +29,7 @@ func New() *SwaggerFormat {
 	return &SwaggerFormat{}
 }
 
+// NewWithLogger is New with diagnostics written to logger.
 func NewWithLogger(logger *gologger.Logger) *SwaggerFormat {
 	return &SwaggerFormat{logger: logger}
 }

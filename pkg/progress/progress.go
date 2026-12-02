@@ -113,6 +113,7 @@ func NewStatsTicker(duration int, active, outputJSON, cloud bool, port int) (Pro
 	return NewStatsTickerWithLogger(duration, active, outputJSON, cloud, port, gologger.DefaultLogger)
 }
 
+// NewStatsTickerWithLogger is NewStatsTicker with diagnostics written to logger.
 func NewStatsTickerWithLogger(duration int, active, outputJSON, cloud bool, port int, logger *gologger.Logger) (Progress, error) {
 	var tickDuration time.Duration
 	if active && duration != -1 {

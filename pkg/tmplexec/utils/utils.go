@@ -60,6 +60,7 @@ func LogRequestError(ctx *scan.ScanContext, templateID string, err error) {
 	LogRequestErrorWithLogger(ctx, templateID, err, gologger.DefaultLogger)
 }
 
+// LogRequestErrorWithLogger is LogRequestError with diagnostics written to logger.
 func LogRequestErrorWithLogger(ctx *scan.ScanContext, templateID string, err error, logger *gologger.Logger) {
 	ctx.LogError(err)
 

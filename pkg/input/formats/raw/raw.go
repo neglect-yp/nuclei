@@ -31,6 +31,7 @@ func New() *RawFormat {
 	return &RawFormat{}
 }
 
+// NewWithLogger is New with diagnostics written to logger.
 func NewWithLogger(logger *gologger.Logger) *RawFormat {
 	return &RawFormat{logger: logger}
 }
