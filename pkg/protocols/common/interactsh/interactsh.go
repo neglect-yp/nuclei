@@ -199,6 +199,13 @@ func (c *Client) initializeCaches() {
 	})
 }
 
+func (c *Client) logger() *gologger.Logger {
+	if c.options.Logger != nil {
+		return c.options.Logger
+	}
+	return gologger.DefaultLogger
+}
+
 func (c *Client) poll() error {
 	if c.options.NoInteractsh {
 		// do not init if disabled
@@ -220,7 +227,7 @@ func (c *Client) poll() error {
 
 	interactURL := interactsh.URL()
 	interactDomain := interactURL[strings.Index(interactURL, ".")+1:]
-	gologger.Info().Msgf("Using Interactsh Server: %s", interactDomain)
+	c.logger().Info().Msgf("Using Interactsh Server: %s", interactDomain)
 
 	c.setHostname(interactDomain)
 
@@ -232,7 +239,7 @@ func (c *Client) poll() error {
 		c.notifyInteraction(interaction, request, err)
 		// for more context in github actions
 		if strings.EqualFold(os.Getenv("GITHUB_ACTIONS"), "true") && c.options.Debug {
-			gologger.DefaultLogger.Print().Msgf("[Interactsh]: got interaction of %v for request %v and error %v", interaction, request, err)
+			c.logger().Print().Msgf("[Interactsh]: got interaction of %v for request %v and error %v", interaction, request, err)
 		}
 		if errors.Is(err, gcache.KeyNotFoundError) || request == nil {
 			// If we don't have any request for this ID, add it to temporary
@@ -307,12 +314,12 @@ func (c *Client) processInteractionForRequest(interaction *server.Interaction, d
 	}
 	data.Event.Unlock()
 	if data.Operators == nil {
-		gologger.Error().Msgf("missing compiled operators for '%v' template", templateID)
+		c.logger().Error().Msgf("missing compiled operators for '%v' template", templateID)
 	}
 
 	// for more context in github actions
 	if strings.EqualFold(os.Getenv("GITHUB_ACTIONS"), "true") && c.options.Debug {
-		gologger.DefaultLogger.Print().Msgf("[Interactsh]: got result %v and status %v after processing interaction", result, matched)
+		c.logger().Print().Msgf("[Interactsh]: got result %v and status %v after processing interaction", result, matched)
 	}
 
 	fuzzParamsFrequency := data.FuzzParamsFrequency

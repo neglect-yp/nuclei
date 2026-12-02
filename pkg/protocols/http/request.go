@@ -201,8 +201,8 @@ func (request *Request) executeRaceRequest(input *contextargs.Context, dynamicVa
 	if request.options.Options.Debug || request.options.Options.DebugRequests || request.options.Options.StoreResponse {
 		msg := fmt.Sprintf("[%s] Dumped HTTP request for %s\n\n", request.options.TemplateID, reqURL)
 		if request.options.Options.Debug || request.options.Options.DebugRequests {
-			gologger.Info().Msg(msg)
-			gologger.Print().Msgf("%s", savedRequest)
+			request.options.GetLogger().Info().Msg(msg)
+			request.options.GetLogger().Print().Msgf("%s", savedRequest)
 		}
 		if request.options.Options.StoreResponse {
 			request.options.Output.WriteStoreDebugData(reqURL, request.options.TemplateID, request.Type().String(), fmt.Sprintf("%s\n%s", msg, savedRequest))
@@ -1352,7 +1352,7 @@ func (request *Request) executeRequest(input *contextargs.Context, generatedRequ
 		if generatedRequest.request != nil && generatedRequest.request.Body != nil {
 			if err = reuseRequestBody(generatedRequest.request); err != nil {
 				// log error and continue
-				gologger.Verbose().Msgf("[%v] Could not read request body while forcing transfer encoding: %s\n", request.options.TemplateID, err)
+				request.options.GetLogger().Verbose().Msgf("[%v] Could not read request body while forcing transfer encoding: %s\n", request.options.TemplateID, err)
 				err = nil
 			}
 		}
@@ -1401,7 +1401,7 @@ func (request *Request) executeRequest(input *contextargs.Context, generatedRequ
 				varErr = expressions.ContainsUnresolvedVariables(item)
 			}
 			if varErr != nil && !request.SkipVariablesCheck {
-				gologger.Warning().Msgf("[%s] Could not make http request for %s: %v\n", request.options.TemplateID, input.MetaInput.Input, varErr)
+				request.options.GetLogger().Warning().Msgf("[%s] Could not make http request for %s: %v\n", request.options.TemplateID, input.MetaInput.Input, varErr)
 				return ErrMissingVars
 			}
 		}
@@ -1567,7 +1567,7 @@ func (request *Request) executeRequest(input *contextargs.Context, generatedRequ
 							tracker.RecordCorrection()
 							httpsCorrectionTracker = tracker
 							httpsCorrectionURL = requestURL
-							gologger.Debug().Msgf("[http-to-https-tracker] Corrected HTTP to HTTPS for %s", requestURL)
+							request.options.GetLogger().Debug().Msgf("[http-to-https-tracker] Corrected HTTP to HTTPS for %s", requestURL)
 						}
 					}
 				}
@@ -1663,8 +1663,8 @@ func (request *Request) executeRequest(input *contextargs.Context, generatedRequ
 			msg := fmt.Sprintf("[%s] Dumped HTTP request for %s\n\n", request.options.TemplateID, formedURL)
 
 			if request.options.Options.Debug || request.options.Options.DebugRequests {
-				gologger.Info().Msg(msg)
-				gologger.Print().Msgf("%s", dumpedRequestString)
+				request.options.GetLogger().Info().Msg(msg)
+				request.options.GetLogger().Print().Msgf("%s", dumpedRequestString)
 			}
 			if request.options.Options.StoreResponse {
 				request.options.Output.WriteStoreDebugData(input.MetaInput.Input, request.options.TemplateID, request.Type().String(), fmt.Sprintf("%s\n%s", msg, dumpedRequestString))
@@ -1742,7 +1742,7 @@ func (request *Request) executeRequest(input *contextargs.Context, generatedRequ
 		}
 	}
 
-	gologger.Verbose().Msgf("[%s] Sent HTTP request to %s", request.options.TemplateID, formedURL)
+	request.options.GetLogger().Verbose().Msgf("[%s] Sent HTTP request to %s", request.options.TemplateID, formedURL)
 	request.options.Output.Request(request.options.TemplatePath, formedURL, request.Type().String(), err)
 
 	duration := time.Since(timeStart)
@@ -1868,7 +1868,7 @@ func (request *Request) executeRequest(input *contextargs.Context, generatedRequ
 				analyzerClient = request.getHTTPClientForHost(hostname)
 			}
 			if analyzerClient == nil {
-				gologger.Warning().Msgf("Could not get http client for analyzer %s on %s, skipping analysis\n", request.Analyzer.Name, hostname)
+				request.options.GetLogger().Warning().Msgf("Could not get http client for analyzer %s on %s, skipping analysis\n", request.Analyzer.Name, hostname)
 			} else {
 				analysisMatched, analysisDetails, err := analyzer.Analyze(&analyzers.Options{
 					FuzzGenerated:      generatedRequest.fuzzGeneratedRequest,
@@ -1881,7 +1881,7 @@ func (request *Request) executeRequest(input *contextargs.Context, generatedRequ
 					},
 				})
 				if err != nil {
-					gologger.Warning().Msgf("Could not analyze response: %v\n", err)
+					request.options.GetLogger().Warning().Msgf("Could not analyze response: %v\n", err)
 				}
 				if analysisMatched {
 					finalEvent["analyzer_details"] = analysisDetails
@@ -1957,7 +1957,7 @@ func (request *Request) executeRequest(input *contextargs.Context, generatedRequ
 			}, backoffKey)
 		}
 		if event.CatchAll != nil && event.OperatorsResult != nil && catchall.Applies(request.options.TemplateInfo, request.CompiledOperators) && event.CatchAll() {
-			gologger.Verbose().Msgf("[%s] Dropped match on %s: the host serves this page for any missing path", request.options.TemplateID, formedURL)
+			request.options.GetLogger().Verbose().Msgf("[%s] Dropped match on %s: the host serves this page for any missing path", request.options.TemplateID, formedURL)
 			event.OperatorsResult = nil
 			event.Results = nil
 		}
@@ -2165,19 +2165,19 @@ func (request *Request) setCustomHeaders(req *generatedRequest) {
 // scan.
 func (request *Request) evaluateCustomHeaderValue(req *generatedRequest, value string) string {
 	values := generators.MergeMaps(req.dynamicValues, req.meta)
-	return evaluateCustomHeaderExpressions(request.options.TemplateID, value, values)
+	return evaluateCustomHeaderExpressions(request.options.GetLogger(), request.options.TemplateID, value, values)
 }
 
 // evaluateCustomHeaderExpressions resolves helper expressions in a global custom
 // header string. Unsafe raw requests splice the -H line straight into the
 // request bytes, so they resolve it here instead of in setCustomHeaders.
-func evaluateCustomHeaderExpressions(templateID, value string, values map[string]interface{}) string {
+func evaluateCustomHeaderExpressions(logger *gologger.Logger, templateID, value string, values map[string]interface{}) string {
 	if !strings.Contains(value, marker.ParenthesisOpen) {
 		return value
 	}
 	evaluated, err := expressions.Evaluate(value, values)
 	if err != nil {
-		gologger.Debug().Msgf("[%s] could not evaluate custom header value %q: %s", templateID, value, err)
+		logger.Debug().Msgf("[%s] could not evaluate custom header value %q: %s", templateID, value, err)
 		return value
 	}
 	return evaluated
@@ -2203,7 +2203,7 @@ func dumpResponse(event *output.InternalWrappedEvent, request *Request, redirect
 		}
 		fMsg := fmt.Sprintf(msg, request.options.TemplateID, formedURL, highlightedResult)
 		if cliOptions.Debug || cliOptions.DebugResponse {
-			gologger.Debug().Msg(fMsg)
+			request.options.GetLogger().Debug().Msg(fMsg)
 		}
 		if cliOptions.StoreResponse {
 			request.options.Output.WriteStoreDebugData(reqURL, request.options.TemplateID, request.Type().String(), fMsg)

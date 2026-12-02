@@ -737,6 +737,14 @@ func (e *ExecutorOptions) ApplyNewEngineOptions(n *ExecutorOptions) {
 	e.ClusterMappings = n.ClusterMappings.Copy()
 }
 
+// GetLogger returns the executor's Logger, or the logger of its scan options.
+func (e *ExecutorOptions) GetLogger() *gologger.Logger {
+	if e != nil && e.Logger != nil {
+		return e.Logger
+	}
+	return e.GetOptions().GetLogger()
+}
+
 // GetOptions returns scan options, or nil for an unbound executor.
 func (e *ExecutorOptions) GetOptions() *types.Options {
 	if e == nil {

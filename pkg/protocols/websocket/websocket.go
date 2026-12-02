@@ -18,7 +18,6 @@ import (
 	"github.com/pkg/errors"
 
 	"github.com/projectdiscovery/fastdialer/fastdialer"
-	"github.com/projectdiscovery/gologger"
 	"github.com/projectdiscovery/nuclei/v3/pkg/operators"
 	"github.com/projectdiscovery/nuclei/v3/pkg/operators/extractors"
 	"github.com/projectdiscovery/nuclei/v3/pkg/operators/matchers"
@@ -258,7 +257,7 @@ func (request *Request) executeRequestWithPayloads(target *contextargs.Context, 
 	}
 
 	if vardump.EnableVarDump {
-		gologger.Debug().Msgf("WebSocket Protocol request variables: %s\n", vardump.DumpVariables(payloadValues))
+		request.options.GetLogger().Debug().Msgf("WebSocket Protocol request variables: %s\n", vardump.DumpVariables(payloadValues))
 	}
 
 	addressResult, dataErr := render.Render(render.Input{Options: request.options.GetOptions(), Text: request.Address, Values: payloadValues})
@@ -328,12 +327,12 @@ func (request *Request) executeRequestWithPayloads(target *contextargs.Context, 
 	requestOptions.Progress.IncrementRequests()
 
 	if requestOptions.Options.Debug || requestOptions.Options.DebugRequests {
-		gologger.Debug().Str("address", input).Msgf("[%s] Dumped Websocket request for %s", requestOptions.TemplateID, input)
-		gologger.Print().Msgf("%s", requestOutput)
+		request.options.GetLogger().Debug().Str("address", input).Msgf("[%s] Dumped Websocket request for %s", requestOptions.TemplateID, input)
+		request.options.GetLogger().Print().Msgf("%s", requestOutput)
 	}
 
 	requestOptions.Output.Request(requestOptions.TemplateID, input, request.Type().String(), err)
-	gologger.Verbose().Msgf("Sent Websocket request to %s", input)
+	request.options.GetLogger().Verbose().Msgf("Sent Websocket request to %s", input)
 
 	data := make(map[string]interface{})
 
@@ -366,8 +365,8 @@ func (request *Request) executeRequestWithPayloads(target *contextargs.Context, 
 	})
 	if requestOptions.Options.Debug || requestOptions.Options.DebugResponse {
 		responseOutput := responseBuilder.String()
-		gologger.Debug().Msgf("[%s] Dumped Websocket response for %s", requestOptions.TemplateID, input)
-		gologger.Print().Msgf("%s", responsehighlighter.Highlight(event.OperatorsResult, responseOutput, requestOptions.Options.NoColor, false))
+		request.options.GetLogger().Debug().Msgf("[%s] Dumped Websocket response for %s", requestOptions.TemplateID, input)
+		request.options.GetLogger().Print().Msgf("%s", responsehighlighter.Highlight(event.OperatorsResult, responseOutput, requestOptions.Options.NoColor, false))
 	}
 
 	callback(event)

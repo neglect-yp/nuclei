@@ -13,6 +13,7 @@ import (
 
 	"github.com/logrusorgru/aurora/v4"
 	"github.com/pkg/errors"
+	"github.com/projectdiscovery/gologger"
 	"github.com/projectdiscovery/gologger/levels"
 	"github.com/projectdiscovery/httpx/common/httpx"
 	"github.com/projectdiscovery/nuclei/v3/internal/pdcp"
@@ -121,6 +122,9 @@ func (e *NucleiEngine) applyRequiredDefaults(ctx context.Context) {
 	} else {
 		e.interactshOpts = interactsh.DefaultOptions(e.customWriter, e.rc, e.customProgress)
 	}
+	if e.interactshOpts.Logger == nil {
+		e.interactshOpts.Logger = e.Logger
+	}
 
 	if e.rateLimiter == nil {
 		if e.opts.RateLimitMinute > 0 {
@@ -169,18 +173,21 @@ func (e *NucleiEngine) init(ctx context.Context) error {
 	if err := config.DefaultConfig.InitializationError(); err != nil {
 		return errors.Wrap(err, "initialize nuclei configuration")
 	}
-	// Update logger ref (if it was changed by [WithLogger])
-	// (Logger is already initialized)
-	if e.opts.Logger != e.Logger {
-		e.Logger = e.opts.Logger
-	}
+	// The scan options own the logger: WithOptions replaces an earlier
+	// WithLogger, and options built without a logger use the default one.
+	e.Logger = e.opts.GetLogger()
+	e.opts.Logger = e.Logger
 
-	if e.opts.Verbose {
-		e.Logger.SetMaxLevel(levels.LevelVerbose)
-	} else if e.opts.Debug {
-		e.Logger.SetMaxLevel(levels.LevelDebug)
-	} else if e.opts.Silent {
-		e.Logger.SetMaxLevel(levels.LevelSilent)
+	// gologger.DefaultLogger is shared with the embedding application, so its
+	// level only follows the scan options when the caller passed it to WithLogger.
+	if e.Logger != gologger.DefaultLogger || e.loggerFromOption {
+		if e.opts.Verbose {
+			e.Logger.SetMaxLevel(levels.LevelVerbose)
+		} else if e.opts.Debug {
+			e.Logger.SetMaxLevel(levels.LevelDebug)
+		} else if e.opts.Silent {
+			e.Logger.SetMaxLevel(levels.LevelSilent)
+		}
 	}
 
 	if err := runner.ValidateOptions(e.opts); err != nil {

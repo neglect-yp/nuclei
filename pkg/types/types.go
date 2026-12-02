@@ -963,6 +963,15 @@ func (options *Options) HasClientCertificates() bool {
 	return options.ClientCertFile != "" || options.ClientCAFile != "" || options.ClientKeyFile != ""
 }
 
+// GetLogger returns the logger for scan diagnostics. Options built without one
+// log to gologger.DefaultLogger.
+func (options *Options) GetLogger() *gologger.Logger {
+	if options != nil && options.Logger != nil {
+		return options.Logger
+	}
+	return gologger.DefaultLogger
+}
+
 // DefaultOptions returns default options for nuclei
 func DefaultOptions() *Options {
 	return &Options{
@@ -982,7 +991,9 @@ func DefaultOptions() *Options {
 		ResponseSaveSize:           unitutils.Mega,
 		RequestSaveSize:            32 * unitutils.Kilo,
 		ExecutionId:                xid.New().String(),
-		Logger:                     &gologger.Logger{},
+		// Callers that never select a logger keep controlling diagnostics
+		// through the process-wide gologger.DefaultLogger.
+		Logger: gologger.DefaultLogger,
 	}
 }
 

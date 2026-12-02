@@ -216,7 +216,7 @@ func NewPerHostRateLimitPool(size int, maxIdleTime, maxLifetime time.Duration, o
 		cache: expirable.NewLRU[string, *rateLimitEntry](
 			size,
 			func(key string, value *rateLimitEntry) {
-				gologger.Debug().Msgf("[perhost-ratelimit-pool] Evicted rate limiter for %s (age: %v, accesses: %d)",
+				options.GetLogger().Debug().Msgf("[perhost-ratelimit-pool] Evicted rate limiter for %s (age: %v, accesses: %d)",
 					key, time.Since(value.createdAt), value.accessCount.Load())
 			},
 			ttl,
@@ -534,7 +534,7 @@ func (p *PerHostRateLimitPool) PrintStats() {
 	if total := stats.Hits + stats.Misses; total > 0 {
 		hitRate = float64(stats.Hits) * 100 / float64(total)
 	}
-	gologger.Info().Msgf("[perhost-ratelimit-pool] Rate limit stats: Hits=%d Misses=%d HitRate=%.1f%% Hosts=%d",
+	p.options.GetLogger().Info().Msgf("[perhost-ratelimit-pool] Rate limit stats: Hits=%d Misses=%d HitRate=%.1f%% Hosts=%d",
 		stats.Hits, stats.Misses, hitRate, stats.Size)
 }
 
@@ -574,9 +574,9 @@ func (p *PerHostRateLimitPool) PrintPerHostPPSStats() {
 		return
 	}
 
-	gologger.Info().Msgf("[perhost-ratelimit-pool] Per-host requests per second (pps):")
+	p.options.GetLogger().Info().Msgf("[perhost-ratelimit-pool] Per-host requests per second (pps):")
 	for _, stat := range hostStats {
-		gologger.Info().Msgf("  %s: %.2f pps (total: %d requests, age: %v)",
+		p.options.GetLogger().Info().Msgf("  %s: %.2f pps (total: %d requests, age: %v)",
 			stat.host, stat.pps, stat.requests, stat.age.Round(time.Second))
 	}
 }

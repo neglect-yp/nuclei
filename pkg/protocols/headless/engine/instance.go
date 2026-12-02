@@ -5,7 +5,6 @@ import (
 	"errors"
 	"time"
 
-	"github.com/projectdiscovery/gologger"
 	"github.com/projectdiscovery/nuclei/v3/pkg/protocols/common/interactsh"
 	"github.com/projectdiscovery/nuclei/v3/pkg/protocols/common/render"
 	"github.com/projectdiscovery/rod"
@@ -63,7 +62,7 @@ func (b *Browser) NewInstanceWithContext(ctx context.Context, timeout time.Durat
 			return
 		}
 		if err := instance.Close(); err != nil {
-			gologger.Warning().Msgf("Could not close canceled browser instance: %s", err)
+			b.options.GetLogger().Warning().Msgf("Could not close canceled browser instance: %s", err)
 		}
 	}
 

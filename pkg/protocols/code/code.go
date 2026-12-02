@@ -199,7 +199,7 @@ func (request *Request) ExecuteWithResults(input *contextargs.Context, dynamicVa
 	}
 	defer func() {
 		if err := metaSrc.Cleanup(); err != nil {
-			gologger.Warning().Msgf("%s\n", err)
+			request.options.GetLogger().Warning().Msgf("%s\n", err)
 		}
 	}()
 
@@ -232,14 +232,14 @@ func (request *Request) ExecuteWithResults(input *contextargs.Context, dynamicVa
 
 	if request.PreCondition != "" {
 		if request.options.Options.Debug || request.options.Options.DebugRequests {
-			gologger.Debug().Msgf("[%s] Executing Precondition for Code request\n", request.TemplateID)
+			request.options.GetLogger().Debug().Msgf("[%s] Executing Precondition for Code request\n", request.TemplateID)
 			var highlightFormatter = "terminal256"
 			if request.options.Options.NoColor {
 				highlightFormatter = "text"
 			}
 			var buff bytes.Buffer
 			_ = quick.Highlight(&buff, beautifyJavascript(request.PreCondition), "javascript", highlightFormatter, "monokai")
-			prettyPrint(request.TemplateID, buff.String())
+			prettyPrint(request.options.GetLogger(), request.TemplateID, buff.String())
 		}
 
 		args := compiler.NewExecuteArgs()
@@ -258,12 +258,12 @@ func (request *Request) ExecuteWithResults(input *contextargs.Context, dynamicVa
 			return errkit.Newf("could not execute pre-condition: %s", err)
 		}
 		if !result.GetSuccess() || types.ToString(result["error"]) != "" {
-			gologger.Warning().Msgf("[%s] Precondition for request %s was not satisfied\n", request.TemplateID, request.PreCondition)
+			request.options.GetLogger().Warning().Msgf("[%s] Precondition for request %s was not satisfied\n", request.TemplateID, request.PreCondition)
 			request.options.Progress.IncrementFailedRequestsBy(1)
 			return nil
 		}
 		if request.options.Options.Debug || request.options.Options.DebugRequests {
-			gologger.Debug().Msgf("[%s] Precondition for request was satisfied\n", request.TemplateID)
+			request.options.GetLogger().Debug().Msgf("[%s] Precondition for request was satisfied\n", request.TemplateID)
 		}
 	}
 
@@ -297,16 +297,16 @@ func (request *Request) ExecuteWithResults(input *contextargs.Context, dynamicVa
 		}
 	}
 	if err != nil {
-		gologger.Warning().Msgf("[%s] Could not execute code: %s", request.options.TemplateID, err)
+		request.options.GetLogger().Warning().Msgf("[%s] Could not execute code: %s", request.options.TemplateID, err)
 	}
-	gologger.Verbose().Msgf("[%s] Executed code on local machine %v", request.options.TemplateID, input.MetaInput.Input)
+	request.options.GetLogger().Verbose().Msgf("[%s] Executed code on local machine %v", request.options.TemplateID, input.MetaInput.Input)
 
 	if vardump.EnableVarDump {
-		gologger.Debug().Msgf("Code Protocol request variables: %s\n", vardump.DumpVariables(allvars))
+		request.options.GetLogger().Debug().Msgf("Code Protocol request variables: %s\n", vardump.DumpVariables(allvars))
 	}
 
 	if request.options.Options.Debug || request.options.Options.DebugRequests {
-		gologger.Debug().MsgFunc(func() string {
+		request.options.GetLogger().Debug().MsgFunc(func() string {
 			dashes := strings.Repeat("-", 15)
 			sb := &strings.Builder{}
 			fmt.Fprintf(sb, "[%s] Dumped Executed Source Code for input/stdin: '%v'", request.options.TemplateID, input.MetaInput.Input)
@@ -372,10 +372,10 @@ func (request *Request) ExecuteWithResults(input *contextargs.Context, dynamicVa
 	if request.options.Options.Debug || request.options.Options.DebugResponse || request.options.Options.StoreResponse {
 		msg := fmt.Sprintf("[%s] Dumped Code Execution for %s\n\n", request.options.TemplateID, input.MetaInput.Input)
 		if request.options.Options.Debug || request.options.Options.DebugResponse {
-			gologger.Debug().Msg(msg)
-			gologger.Print().Msgf("%s\n\n", responsehighlighter.Highlight(event.OperatorsResult, dataOutputString, request.options.Options.NoColor, false))
+			request.options.GetLogger().Debug().Msg(msg)
+			request.options.GetLogger().Print().Msgf("%s\n\n", responsehighlighter.Highlight(event.OperatorsResult, dataOutputString, request.options.Options.NoColor, false))
 			if gOutput.Stderr.Len() > 0 {
-				gologger.Debug().Msgf("[%s] Code Stderr:\n%s", request.options.TemplateID, gOutput.Stderr.String())
+				request.options.GetLogger().Debug().Msgf("[%s] Code Stderr:\n%s", request.options.TemplateID, gOutput.Stderr.String())
 			}
 		}
 		if request.options.Options.StoreResponse {
@@ -485,7 +485,7 @@ func beautifyJavascript(code string) string {
 	return beautified
 }
 
-func prettyPrint(templateId string, buff string) {
+func prettyPrint(logger *gologger.Logger, templateId string, buff string) {
 	lines := strings.Split(buff, "\n")
 	final := []string{}
 	for _, v := range lines {
@@ -493,7 +493,7 @@ func prettyPrint(templateId string, buff string) {
 			final = append(final, "\t"+v)
 		}
 	}
-	gologger.Debug().Msgf(" [%v] Pre-condition Code:\n\n%v\n\n", templateId, strings.Join(final, "\n"))
+	logger.Debug().Msgf(" [%v] Pre-condition Code:\n\n%v\n\n", templateId, strings.Join(final, "\n"))
 }
 
 // UpdateOptions replaces this request's options with a new copy

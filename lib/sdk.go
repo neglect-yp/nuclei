@@ -101,6 +101,8 @@ type NucleiEngine struct {
 
 	// Logger instance for the engine
 	Logger *gologger.Logger
+	// loggerFromOption reports that WithLogger, not the scan options, chose Logger.
+	loggerFromOption bool
 
 	// Temporary directory for SDK-managed template files
 	tmpDir string

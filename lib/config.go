@@ -558,9 +558,14 @@ func WithResumeFile(file string) NucleiSDKOptions {
 	}
 }
 
-// WithLogger allows setting a shared gologger instance
+// WithLogger sets the logger that receives the engine's diagnostics. Passed to
+// ExecuteNucleiWithOptsCtx, it applies to that execution only.
+//
+// Options apply in order: a later WithOptions replaces it with the Logger of
+// those options, so pass WithLogger after WithOptions.
 func WithLogger(logger *gologger.Logger) NucleiSDKOptions {
 	return func(e *NucleiEngine) error {
+		e.loggerFromOption = true
 		e.Logger = logger
 		if e.opts != nil {
 			e.opts.Logger = logger
@@ -576,6 +581,7 @@ func WithLogger(logger *gologger.Logger) NucleiSDKOptions {
 func WithOptions(opts *pkgtypes.Options) NucleiSDKOptions {
 	return func(e *NucleiEngine) error {
 		e.opts = opts
+		e.loggerFromOption = false
 		return nil
 	}
 }

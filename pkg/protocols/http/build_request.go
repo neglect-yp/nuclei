@@ -230,7 +230,7 @@ func (r *requestGenerator) Make(ctx context.Context, input *contextargs.Context,
 	finalVars := generators.MergeMaps(allVars, payloads)
 
 	if vardump.EnableVarDump {
-		gologger.Debug().Msgf("HTTP Protocol request variables: %s\n", vardump.DumpVariables(finalVars))
+		r.options.GetLogger().Debug().Msgf("HTTP Protocol request variables: %s\n", vardump.DumpVariables(finalVars))
 	}
 
 	// Note: If possible any changes to current logic (i.e evaluate -> then parse URL)
@@ -599,7 +599,7 @@ func (r *requestGenerator) generateRawRequest(ctx context.Context, rawRequest st
 		if len(r.options.Options.CustomHeaders) > 0 {
 			customHeaders := make([]string, 0, len(r.options.Options.CustomHeaders))
 			for _, header := range r.options.Options.CustomHeaders {
-				customHeaders = append(customHeaders, evaluateCustomHeaderExpressions(r.options.TemplateID, header, finalVars))
+				customHeaders = append(customHeaders, evaluateCustomHeaderExpressions(r.options.GetLogger(), r.options.TemplateID, header, finalVars))
 			}
 			_ = rawRequestData.TryFillCustomHeaders(customHeaders)
 		}
