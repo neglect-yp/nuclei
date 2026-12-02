@@ -74,6 +74,56 @@ func TestWithOptionsAfterWithLoggerKeepsOptionsLogger(t *testing.T) {
 	require.Same(t, logger, opts.Logger)
 }
 
+// useDefaultLogger swaps the process-wide logger, as an embedding application
+// that never calls WithLogger would configure it.
+func useDefaultLogger(t *testing.T, logger *gologger.Logger) {
+	t.Helper()
+	previous := gologger.DefaultLogger
+	gologger.DefaultLogger = logger
+	t.Cleanup(func() { gologger.DefaultLogger = previous })
+}
+
+func TestDefaultLoggerReceivesProtocolLogs(t *testing.T) {
+	server := httptest.NewServer(http.NotFoundHandler())
+	t.Cleanup(server.Close)
+	newOptions := map[string]func() []nuclei.NucleiSDKOptions{
+		"engine defaults": func() []nuclei.NucleiSDKOptions { return nil },
+		"default options": func() []nuclei.NucleiSDKOptions {
+			return []nuclei.NucleiSDKOptions{nuclei.WithOptions(types.DefaultOptions())}
+		},
+	}
+	for name, options := range newOptions {
+		t.Run(name, func(t *testing.T) {
+			var logs sdkLogOutput
+			useDefaultLogger(t, logs.logger())
+			engine, err := nuclei.NewNucleiEngineCtx(t.Context(), append(options(),
+				nuclei.DisableUpdateCheck(),
+				nuclei.WithTemplatesOrWorkflows(nuclei.TemplateSources{Templates: []string{writeSDKMatchTemplate(t)}}),
+			)...)
+			require.NoError(t, err)
+			t.Cleanup(engine.Close)
+			engine.LoadTargets([]string{server.URL}, false)
+			require.NoError(t, engine.ExecuteCallbackWithCtx(t.Context()))
+			require.Contains(t, logs.String(), "[sdk-callback-match] Sent HTTP request to "+server.URL)
+		})
+	}
+}
+
+func TestVerbosityKeepsDefaultLoggerLevel(t *testing.T) {
+	var logs sdkLogOutput
+	logger := logs.logger()
+	logger.SetMaxLevel(levels.LevelInfo)
+	useDefaultLogger(t, logger)
+	engine, err := nuclei.NewNucleiEngineCtx(t.Context(),
+		nuclei.DisableUpdateCheck(),
+		nuclei.WithVerbosity(nuclei.VerbosityOptions{Verbose: true}),
+	)
+	require.NoError(t, err)
+	t.Cleanup(engine.Close)
+	logger.Verbose().Msg("verbose-probe")
+	require.NotContains(t, logs.String(), "verbose-probe")
+}
+
 func TestWithLoggerReceivesOptionWarnings(t *testing.T) {
 	var logs sdkLogOutput
 	engine, err := nuclei.NewNucleiEngineCtx(t.Context(),

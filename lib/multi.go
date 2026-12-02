@@ -187,7 +187,7 @@ func (e *ThreadSafeNucleiEngine) GlobalResultCallback(callback func(event *outpu
 // GlobalResultCallback). Not all options are thread-safe.
 func (e *ThreadSafeNucleiEngine) ExecuteNucleiWithOptsCtx(ctx context.Context, targets []string, opts ...NucleiSDKOptions) error {
 	baseOpts := e.eng.opts.Copy()
-	tmpEngine := &NucleiEngine{opts: baseOpts, mode: threadSafe, Logger: baseOpts.GetLogger(), loggerOverridden: e.eng.loggerOverridden}
+	tmpEngine := &NucleiEngine{opts: baseOpts, mode: threadSafe, Logger: baseOpts.GetLogger()}
 	if err := tmpEngine.applyOptions(opts); err != nil {
 		return err
 	}

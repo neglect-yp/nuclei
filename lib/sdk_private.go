@@ -13,6 +13,7 @@ import (
 
 	"github.com/logrusorgru/aurora/v4"
 	"github.com/pkg/errors"
+	"github.com/projectdiscovery/gologger"
 	"github.com/projectdiscovery/gologger/levels"
 	"github.com/projectdiscovery/httpx/common/httpx"
 	"github.com/projectdiscovery/nuclei/v3/internal/pdcp"
@@ -126,7 +127,7 @@ func (e *NucleiEngine) applyRequiredDefaults(ctx context.Context) {
 		e.interactshOpts = interactsh.DefaultOptions(e.customWriter, e.rc, e.customProgress)
 	}
 
-	if e.loggerOverridden || e.interactshOpts.Logger == nil {
+	if e.interactshOpts.Logger == nil {
 		e.interactshOpts.Logger = e.Logger
 	}
 
@@ -178,7 +179,9 @@ func (e *NucleiEngine) init(ctx context.Context) error {
 		return errors.Wrap(err, "initialize nuclei configuration")
 	}
 
-	if logger := e.opts.Logger; logger != nil {
+	// gologger.DefaultLogger is shared with the embedding application, so its
+	// level only follows the scan options when the caller passed it to WithLogger.
+	if logger := e.opts.Logger; logger != nil && (logger != gologger.DefaultLogger || e.loggerOverridden) {
 		if e.opts.Verbose {
 			logger.SetMaxLevel(levels.LevelVerbose)
 		} else if e.opts.Debug {

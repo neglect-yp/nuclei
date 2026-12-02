@@ -558,6 +558,8 @@ func WithResumeFile(file string) NucleiSDKOptions {
 }
 
 // WithLogger selects the engine logger and can be overridden for one thread-safe execution.
+// Options apply in order: a later WithOptions replaces it with the Logger of
+// those options, so pass WithLogger after WithOptions.
 func WithLogger(logger *gologger.Logger) NucleiSDKOptions {
 	return func(e *NucleiEngine) error {
 		e.loggerOverridden = true
